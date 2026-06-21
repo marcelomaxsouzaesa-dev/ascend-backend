@@ -1,0 +1,126 @@
+{
+  "users": [
+    {
+      "email": "adasdasdddddddddddddda@gmail.com",
+      "name": "dsfsas",
+      "passwordHash": "2230beb6f4e3cb14514ae74066744c1aec3e153262715ec0a01c8acdf973bb4d",
+      "isAdmin": false,
+      "createdAt": "2026-06-21T15:30:36.552Z",
+      "answers": {
+        "1": "Definir o Corpo",
+        "2": "dsfsas",
+        "3": "33",
+        "4": "Masculino",
+        "5": "33",
+        "6": "33",
+        "7": "33",
+        "8": "Ruim",
+        "9": "Nunca treinei",
+        "10": "6 dias",
+        "11": "30 minutos",
+        "12": [
+          "Garrafas de água"
+        ],
+        "13": "Braços",
+        "14": "Levemente ativa",
+        "15": "1 a 2 litros",
+        "16": "Falta de tempo",
+        "17": 8,
+        "18": "3432",
+        "19": "323",
+        "20": "32"
+      }
+    },
+    {
+      "email": "marcelomaxsouzaesa@gmail.com",
+      "name": "34",
+      "passwordHash": "acb4c0ba718e1e6ba8c9cb9de599f9207a35dfc0ff3fa0201e5fdbce54f78aa3",
+      "isAdmin": true,
+      "createdAt": "2026-06-21T15:42:16.625Z",
+      "answers": {
+        "1": "Ganhar Massa Muscular",
+        "2": "dsgsdsa",
+        "3": "434",
+        "4": "Feminino",
+        "5": "44",
+        "6": "443",
+        "7": "4434",
+        "8": "Regular",
+        "9": "Iniciante",
+        "10": "4 dias",
+        "11": "15 minutos",
+        "12": [
+          "Mochila com peso"
+        ],
+        "13": "Braços",
+        "14": "Levemente ativa",
+        "15": "Menos de 1 litro",
+        "16": "Falta de disciplina",
+        "17": 8,
+        "18": "434",
+        "19": "4343",
+        "20": "44"
+      }
+    },
+    {
+      "email": "assddasdygaysgydyasgyt@gmail.com",
+      "name": "sasd",
+      "passwordHash": "c042c17b96a8e79d75d0f9d73087bcb0aff2848fe9544d60ccadcb96057be90d",
+      "isAdmin": false,
+      "createdAt": "2026-06-21T15:44:13.959Z",
+      "answers": {
+        "1": "Emagrecer",
+        "2": "sasd",
+        "3": "33",
+        "4": "Masculino",
+        "5": "34",
+        "6": "432",
+        "7": "4332",
+        "8": "Regular",
+        "9": "Avançado",
+        "10": "7 dias",
+        "11": "45 minutos",
+        "12": [
+          "Barra fixa"
+        ],
+        "13": "Braços",
+        "14": "Levemente ativa",
+        "15": "1 a 2 litros",
+        "16": "Falta de tempo",
+        "17": 8,
+        "18": "4343",
+        "19": "34",
+        "20": "43"
+      }
+    }
+  ],
+  "requests": [
+    {
+      "email": "adasdasdddddddddddddda@gmail.com",
+      "name": "dsfsas",
+      "approved": true,
+      "status": "approved",
+      "timestamp": "2026-06-21T15:31:29.915Z",
+      "receiptUrl": "/uploads/comprovante-adasdasdddddddddddddda_gmail_com-1782055889913.jpg",
+      "receiptType": "image/jpeg"
+    },
+    {
+      "email": "marcelomaxsouzaesa@gmail.com",
+      "name": "marcelomaxsouzaesa",
+      "approved": true,
+      "status": "approved",
+      "timestamp": "2026-06-21T15:42:37.778Z",
+      "receiptUrl": "",
+      "receiptType": ""
+    },
+    {
+      "email": "assddasdygaysgydyasgyt@gmail.com",
+      "name": "sasd",
+      "approved": true,
+      "status": "approved",
+      "timestamp": "2026-06-21T15:44:42.464Z",
+      "receiptUrl": "/uploads/comprovante-assddasdygaysgydyasgyt_gmail_com-1782056682461.jpg",
+      "receiptType": "image/jpeg"
+    }
+  ]
+}

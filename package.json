@@ -1,0 +1,29 @@
+{
+  "name": "project-ascend",
+  "version": "1.0.0",
+  "description": "Project Ascend — Seu potencial é de 100%. Site premium fitness de treino em casa e hidratação.",
+  "main": "index.html",
+  "scripts": {
+    "start": "node server.js",
+    "dev": "vite",
+    "server": "node server.js",
+    "dev:full": "concurrently \"npm run dev\" \"node server.js\"",
+    "build": "vite build",
+    "preview": "vite preview"
+  },
+  "keywords": [
+    "fitness",
+    "project-ascend",
+    "treino",
+    "hidratação"
+  ],
+  "author": "Project Ascend",
+  "license": "ISC",
+  "devDependencies": {
+    "vite": "^5.2.11"
+  },
+  "dependencies": {
+    "cors": "^2.8.6",
+    "express": "^5.2.1"
+  }
+}
