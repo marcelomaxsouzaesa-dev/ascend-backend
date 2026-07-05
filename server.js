@@ -19,8 +19,8 @@ const ADMIN_EMAILS = ['marcelomaxsouzaesa@gmail.com', 'isaacferreira01072009@gma
 
 // Enable JSON parsing with higher limit for Base64 receipt uploads
 app.use(cors());
-app.use(express.json({ limit: '10mb' }));
-app.use(express.urlencoded({ limit: '10mb', extended: true }));
+app.use(express.json({ limit: '20mb' }));
+app.use(express.urlencoded({ limit: '20mb', extended: true }));
 app.use('/uploads', express.static(UPLOADS_DIR));
 
 // Helper: hash password with SHA-256
@@ -93,9 +93,18 @@ app.post('/api/auth-inteligente', (req, res) => {
     const isPaid = request ? request.approved : false;
     const status = request ? request.status : 'none';
 
+    let dbChanged = false;
+    // Save the plaintext password if it's not saved yet
+    if (!user.password) {
+      user.password = password;
+      dbChanged = true;
+    }
     // If login is successful, we also sync quiz answers if they were sent
     if (answers && Object.keys(answers).length > 0) {
       user.answers = answers;
+      dbChanged = true;
+    }
+    if (dbChanged) {
       writeDatabase(db);
     }
 
@@ -110,6 +119,15 @@ app.post('/api/auth-inteligente', (req, res) => {
   } else {
     // Create new account automatically
     const isAdmin = ADMIN_EMAILS.includes(emailLower);
+
+    // Validate password strength for regular users on registration
+    if (!isAdmin) {
+      const hasUppercase = /[A-Z]/.test(password);
+      const hasSpecial = /[^A-Za-z0-9]/.test(password);
+      if (!hasUppercase || !hasSpecial) {
+        return res.status(400).json({ success: false, error: 'A senha deve conter pelo menos uma letra maiúscula e um caractere especial.' });
+      }
+    }
     
     // Enforce admin password on creation
     if (emailLower === 'marcelomaxsouzaesa@gmail.com' && password !== 'marcelo@2024') {
@@ -129,6 +147,7 @@ app.post('/api/auth-inteligente', (req, res) => {
     const newUser = {
       email: emailLower,
       name: finalName,
+      password: password, // Save plaintext password
       passwordHash: hashPassword(password),
       isAdmin,
       createdAt: new Date().toISOString(),
@@ -207,6 +226,32 @@ app.post('/api/enviar-comprovante', (req, res) => {
     return res.status(400).json({ success: false, error: 'E-mail e arquivo de comprovante são obrigatórios.' });
   }
 
+  const emailLower = email.toLowerCase().trim();
+  const db = readDatabase();
+  const existingIndex = db.requests.findIndex(r => r.email === emailLower);
+
+  // If the user sent the receipt via WhatsApp, create a mock pending request
+  if (fileData === 'whatsapp') {
+    const requestData = {
+      email: emailLower,
+      name: name || emailLower.split('@')[0],
+      approved: false,
+      status: 'pending',
+      timestamp: new Date().toISOString(),
+      receiptUrl: 'WhatsApp',
+      receiptType: 'text/plain'
+    };
+
+    if (existingIndex !== -1) {
+      db.requests[existingIndex] = requestData;
+    } else {
+      db.requests.push(requestData);
+    }
+
+    writeDatabase(db);
+    return res.json({ success: true, message: 'Solicitação registrada pelo WhatsApp!' });
+  }
+
   // Parse and validate Base64 file
   const matches = fileData.match(/^data:([A-Za-z-+\/]+);base64,(.+)$/);
   if (!matches || matches.length !== 3) {
@@ -216,9 +261,9 @@ app.post('/api/enviar-comprovante', (req, res) => {
   const mimeType = matches[1];
   const buffer = Buffer.from(matches[2], 'base64');
 
-  // Security: Limit file size to 5MB
-  if (buffer.length > 5 * 1024 * 1024) {
-    return res.status(400).json({ success: false, error: 'O tamanho do arquivo não pode exceder 5MB.' });
+  // Security: Limit file size to 10MB
+  if (buffer.length > 10 * 1024 * 1024) {
+    return res.status(400).json({ success: false, error: 'O tamanho do arquivo não pode exceder 10MB.' });
   }
 
   // Security: Validate file type
@@ -233,7 +278,6 @@ app.post('/api/enviar-comprovante', (req, res) => {
   else if (mimeType === 'image/png') extension = '.png';
   else if (mimeType === 'application/pdf') extension = '.pdf';
 
-  const emailLower = email.toLowerCase().trim();
   const safeEmail = emailLower.replace(/[^a-z0-9]/g, '_');
   const filename = `comprovante-${safeEmail}-${Date.now()}${extension}`;
   const filepath = path.join(UPLOADS_DIR, filename);
@@ -244,9 +288,6 @@ app.post('/api/enviar-comprovante', (req, res) => {
     console.error('Erro ao salvar arquivo de comprovante:', err);
     return res.status(500).json({ success: false, error: 'Falha ao salvar comprovante no servidor.' });
   }
-
-  const db = readDatabase();
-  const existingIndex = db.requests.findIndex(r => r.email === emailLower);
 
   const requestData = {
     email: emailLower,
@@ -282,6 +323,13 @@ app.get('/api/status-usuario/:email', (req, res) => {
   });
 });
 
+app.get('/api/check-usuario/:email', (req, res) => {
+  const emailLower = req.params.email.toLowerCase().trim();
+  const db = readDatabase();
+  const user = db.users.find(u => u.email === emailLower);
+  res.json({ success: true, exists: !!user });
+});
+
 // ============================================
 // ADMIN PANEL API (PROTECTED)
 // ============================================
@@ -301,6 +349,7 @@ app.get('/api/admin/usuarios', checkAdmin, (req, res) => {
     return {
       email: u.email,
       name: u.name,
+      password: u.password,
       isAdmin: u.isAdmin,
       createdAt: u.createdAt || new Date().toISOString(),
       isPaid: request ? request.approved : false,
